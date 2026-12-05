@@ -7,6 +7,7 @@
 #include <string.h>
 #include <dirent.h>   // para opendir, readdir y closedir
 #include <errno.h>    // para errno con eso sabemos si falló algo
+#include <sys/stat.h> // para lstat y struct stat que los necesitamos para los datos de los archivos
 
 // lo sacamos de la seccion 3 del enunciado
 void mostrar_ayuda() {
@@ -84,7 +85,32 @@ int main(int argc, char *argv[]) {
         }
 
         // mostramos la ruta completa del estilo: carpeta/nombre
-        printf("%s/%s\n", ruta_encontrada, nombre_ahora);
+        char ruta_completa[4096];
+        snprintf(ruta_completa, sizeof(ruta_completa), "%s/%s",
+                 ruta_encontrada, nombre_ahora);
+
+        // le pedimos al sistema los datos de esta cosa
+        struct stat datos;
+        if (lstat(ruta_completa, &datos) == -1) {
+            fprintf(stderr, "Error: no se pudo leer %s: %s\n",
+                    ruta_completa, strerror(errno));
+            continue;   // seguimos con la siguiente
+        }
+
+        // vemos de que tipo es lo que tenemos
+        char tipo;
+        if (S_ISREG(datos.st_mode)) {
+            tipo = 'f';   // archivo comun
+        } else if (S_ISDIR(datos.st_mode)) {
+            tipo = 'd';   // directorio (viene siendo una carpeta) 
+        } else if (S_ISLNK(datos.st_mode)) {
+            tipo = 'l';   // enlace simbolico
+        } else {
+            tipo = 'o';   // cualquier otro tipo
+        }
+
+        // mostramos el tipo y la ruta
+        printf("%c %s\n", tipo, ruta_completa);
     }
 
     // acabamos cerrando la carpeta cuando terminemos
