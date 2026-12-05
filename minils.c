@@ -24,7 +24,20 @@ void mostrar_ayuda() {
 
 int main(int argc, char *argv[]) {
 
-        mostrar_ayuda();
+    // vamos a partir con i=1 porque con 0 lee el nombre del programa
+    for (int i = 1; i < argc; i++) {
+
+        char *palabra_ahora = argv[i];
+
+        // si la palabra es --ayuda vamos a mostrar la función que habiamos hecho
+        if (strcmp(palabra_ahora, "--ayuda") == 0) {
+            mostrar_ayuda();
+            return 0;
+        }
+    }
+
+    // es directamente porque nadié escribió la consulta
+    printf("No escribieron --ayuda\n");
 
     return 0;
 }
