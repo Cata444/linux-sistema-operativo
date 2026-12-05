@@ -23,7 +23,8 @@ void mostrar_ayuda() {
 }
 
 int main(int argc, char *argv[]) {
-
+    // aqui vamos a guardar la ruta cuando la vayamos a encontrar
+    char *ruta_encontrada = NULL;
     // vamos a partir con i=1 porque con 0 lee el nombre del programa
     for (int i = 1; i < argc; i++) {
 
@@ -34,10 +35,30 @@ int main(int argc, char *argv[]) {
             mostrar_ayuda();
             return 0;
         }
+        // caso 2: empieza con guion pero directamente no lo conocemos
+        else if (palabra_ahora[0] == '-') {
+            fprintf(stderr, "Error: no conozco la opcion %s\n", palabra_ahora);
+            return 1;
+        }
+        // el ultimo caso es para cuando  no empieza con guion, entonces es una ruta
+        else {
+            // si ya habiamos encontrado una ruta antes, es un error
+            if (ruta_encontrada != NULL) {
+                fprintf(stderr, "Error: solo se puede poner una ruta\n");
+                return 1;
+            }
+            ruta_encontrada = palabra_ahora;
+        }
     }
 
-    // es directamente porque nadié escribió la consulta
-    printf("No escribieron --ayuda\n");
+    // si terminamos de revisar y no hubo ruta, es un error
+    if (ruta_encontrada == NULL) {
+        fprintf(stderr, "Error: falta la ruta. Use ./minils --ayuda\n");
+        return 1;
+    }
+
+    // por ahora solo mostramos la ruta que encontramos
+    printf("Ruta encontrada: %s\n", ruta_encontrada);
 
     return 0;
 }
