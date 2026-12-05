@@ -24,6 +24,25 @@ void mostrar_ayuda() {
     printf("  --orden tamano     ordena de mas grande a mas chico\n");
     printf("  --ayuda            muestra esta ayuda\n");
 }
+// Esta funcion arma el texto de permisos
+void armar_permisos(mode_t modo, char permisos[10]) {
+    strcpy(permisos, "---------");
+
+    // usuario
+    if (modo & S_IRUSR) permisos[0] = 'r';
+    if (modo & S_IWUSR) permisos[1] = 'w';
+    if (modo & S_IXUSR) permisos[2] = 'x';
+
+    // grupo
+    if (modo & S_IRGRP) permisos[3] = 'r';
+    if (modo & S_IWGRP) permisos[4] = 'w';
+    if (modo & S_IXGRP) permisos[5] = 'x';
+
+    // otros
+    if (modo & S_IROTH) permisos[6] = 'r';
+    if (modo & S_IWOTH) permisos[7] = 'w';
+    if (modo & S_IXOTH) permisos[8] = 'x';
+}
 
 int main(int argc, char *argv[]) {
     // aqui vamos a guardar la ruta cuando la vayamos a encontrar
@@ -74,8 +93,8 @@ int main(int argc, char *argv[]) {
     // guardamos lo que  vamos leyendo de la carpeta
     struct dirent *entrada;
     // encabezado que deben llevar las columnas
-    printf("%-4s %-5s %-5s %-9s %-7s %-8s %s\n",
-           "TIPO", "UID", "GID", "INODO", "ENLACES", "BYTES", "RUTA");
+        printf("%-4s %-9s %-5s %-5s %-9s %-7s %-8s %s\n",
+           "TIPO", "PERMISOS", "UID", "GID", "INODO", "ENLACES", "BYTES", "RUTA");
     // leemos 1 po 1 las cosas hasta que este null osea no quede mas
     while ((entrada = readdir(carpeta)) != NULL) {
 
@@ -110,10 +129,13 @@ int main(int argc, char *argv[]) {
         } else {
             tipo = 'o';   // cualquier otro tipo
         }
-
+        // armamos el texto de permisos
+        char permisos[10];
+        armar_permisos(datos.st_mode, permisos);
         // mostramos todos los datos, ocupamos el formato %-numero que es ocupar espacios asi queda todo alineado
-        printf("%-4c %-5u %-5u %-9lu %-7lu %-8lld %s\n",
+        printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %s\n",
                tipo,
+               permisos,
                (unsigned int) datos.st_uid,      // el dueño
                (unsigned int) datos.st_gid,      // grupo
                (unsigned long) datos.st_ino,     // i-nodo
