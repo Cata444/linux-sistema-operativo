@@ -73,7 +73,9 @@ int main(int argc, char *argv[]) {
 
     // guardamos lo que  vamos leyendo de la carpeta
     struct dirent *entrada;
-
+    // encabezado que deben llevar las columnas
+    printf("%-4s %-5s %-5s %-9s %-7s %-8s %s\n",
+           "TIPO", "UID", "GID", "INODO", "ENLACES", "BYTES", "RUTA");
     // leemos 1 po 1 las cosas hasta que este null osea no quede mas
     while ((entrada = readdir(carpeta)) != NULL) {
 
@@ -109,8 +111,15 @@ int main(int argc, char *argv[]) {
             tipo = 'o';   // cualquier otro tipo
         }
 
-        // mostramos el tipo y la ruta
-        printf("%c %s\n", tipo, ruta_completa);
+        // mostramos todos los datos, ocupamos el formato %-numero que es ocupar espacios asi queda todo alineado
+        printf("%-4c %-5u %-5u %-9lu %-7lu %-8lld %s\n",
+               tipo,
+               (unsigned int) datos.st_uid,      // el dueño
+               (unsigned int) datos.st_gid,      // grupo
+               (unsigned long) datos.st_ino,     // i-nodo
+               (unsigned long) datos.st_nlink,   // enlaces
+               (long long) datos.st_size,        // cuantos bytes tiene
+               ruta_completa);
     }
 
     // acabamos cerrando la carpeta cuando terminemos
