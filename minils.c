@@ -5,6 +5,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <dirent.h>   // para opendir, readdir y closedir
+#include <errno.h>    // para errno con eso sabemos si falló algo
 
 // lo sacamos de la seccion 3 del enunciado
 void mostrar_ayuda() {
@@ -57,8 +59,35 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // por ahora solo mostramos la ruta que encontramos
-    printf("Ruta encontrada: %s\n", ruta_encontrada);
+        // por ahora solo mostramos la ruta que encontramos
+        // abrimos la carpeta que nos pasaron
+    DIR *carpeta = opendir(ruta_encontrada);
 
+    // si no se pudo abrir, mostramos el error y terminamos
+    if (carpeta == NULL) {
+        fprintf(stderr, "Error: no se pudo abrir %s: %s\n",
+                ruta_encontrada, strerror(errno));
+        return 1;
+    }
+
+    // guardamos lo que  vamos leyendo de la carpeta
+    struct dirent *entrada;
+
+    // leemos 1 po 1 las cosas hasta que este null osea no quede mas
+    while ((entrada = readdir(carpeta)) != NULL) {
+
+        char *nombre_ahora = entrada->d_name;
+
+        // vamos a saltar . y .. porque tenemos que hacer que no se muestren
+        if (strcmp(nombre_ahora, ".") == 0 || strcmp(nombre_ahora, "..") == 0) {
+            continue;
+        }
+
+        // mostramos la ruta completa del estilo: carpeta/nombre
+        printf("%s/%s\n", ruta_encontrada, nombre_ahora);
+    }
+
+    // acabamos cerrando la carpeta cuando terminemos
+    closedir(carpeta);
     return 0;
 }
