@@ -12,6 +12,22 @@
 #include <unistd.h>    // para readlink que sirve para ver donde es que apunta un enlace
 
 // lo sacamos de la seccion 3 del enunciado
+
+// Ficha con todos los datos de una entrada (archivo, carpeta o enlace)
+// la usamos para guardar todo primero y despues ordenarlo
+struct Entrada {
+    char tipo;                 // f, d, l u o (que son los unicos tipos que vemos) 
+    char permisos[10];         // tomé como ejemplo algo estilo rw-r--r es por eso la cantidad que destiné
+    unsigned int uid;          // numero del dueño
+    unsigned int gid;          // numero del grupito
+    unsigned long inodo;       // numero de i-nodo
+    unsigned long enlaces;     // guardamos la cantidad de enlaces duros
+    long long bytes;           // tamaño (el size)
+    char fecha[20];            // formato fecha por ejemplo 2026-12-05
+    char ruta[4096];           // la ruta completa
+    char destino[4096];        // a donde apunta exactamente
+};
+
 void mostrar_ayuda() {
     printf("Uso:\n");
     printf("  ./minils [--recursivo] [--tipo f|d|l] [--min-tamano N]\n");
