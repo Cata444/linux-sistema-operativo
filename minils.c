@@ -8,6 +8,7 @@
 #include <dirent.h>   // para opendir, readdir y closedir
 #include <errno.h>    // para errno con eso sabemos si falló algo
 #include <sys/stat.h> // para lstat y struct stat que los necesitamos para los datos de los archivos
+#include <time.h>      // para localtime_r y strftime
 
 // lo sacamos de la seccion 3 del enunciado
 void mostrar_ayuda() {
@@ -93,8 +94,8 @@ int main(int argc, char *argv[]) {
     // guardamos lo que  vamos leyendo de la carpeta
     struct dirent *entrada;
     // encabezado que deben llevar las columnas
-        printf("%-4s %-9s %-5s %-5s %-9s %-7s %-8s %s\n",
-           "TIPO", "PERMISOS", "UID", "GID", "INODO", "ENLACES", "BYTES", "RUTA");
+     printf("%-4s %-9s %-5s %-5s %-9s %-7s %-8s %-19s %s\n",
+           "TIPO", "PERMISOS", "UID", "GID", "INODO", "ENLACES", "BYTES", "MODIFICACION", "RUTA");
     // leemos 1 po 1 las cosas hasta que este null osea no quede mas
     while ((entrada = readdir(carpeta)) != NULL) {
 
@@ -132,16 +133,23 @@ int main(int argc, char *argv[]) {
         // armamos el texto de permisos
         char permisos[10];
         armar_permisos(datos.st_mode, permisos);
+
+        // armamos la fecha de modificacion
+        struct tm fecha_separada;
+        localtime_r(&datos.st_mtime, &fecha_separada);
+        char fecha[20];
+        strftime(fecha, sizeof(fecha), "%Y-%m-%d %H:%M:%S", &fecha_separada);
         // mostramos todos los datos, ocupamos el formato %-numero que es ocupar espacios asi queda todo alineado
-        printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %s\n",
-               tipo,
-               permisos,
-               (unsigned int) datos.st_uid,      // el dueño
+        printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %-19s %s\n",
+               tipo,                             // f, d, l u o
+               permisos,                         // rwx
+               (unsigned int) datos.st_uid,      // dueno
                (unsigned int) datos.st_gid,      // grupo
                (unsigned long) datos.st_ino,     // i-nodo
-               (unsigned long) datos.st_nlink,   // enlaces
-               (long long) datos.st_size,        // cuantos bytes tiene
-               ruta_completa);
+               (unsigned long) datos.st_nlink,   // enlaces duros
+               (long long) datos.st_size,        // tamano en bytes
+               fecha,                            // fecha de modificacion
+               ruta_completa);                   // ruta
     }
 
     // acabamos cerrando la carpeta cuando terminemos
