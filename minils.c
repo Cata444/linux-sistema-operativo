@@ -9,6 +9,7 @@
 #include <errno.h>    // para errno con eso sabemos si falló algo
 #include <sys/stat.h> // para lstat y struct stat que los necesitamos para los datos de los archivos
 #include <time.h>      // para localtime_r y strftime
+#include <unistd.h>    // para readlink que sirve para ver donde es que apunta un enlace
 
 // lo sacamos de la seccion 3 del enunciado
 void mostrar_ayuda() {
@@ -140,7 +141,25 @@ int main(int argc, char *argv[]) {
         char fecha[20];
         strftime(fecha, sizeof(fecha), "%Y-%m-%d %H:%M:%S", &fecha_separada);
         // mostramos todos los datos, ocupamos el formato %-numero que es ocupar espacios asi queda todo alineado
-        printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %-19s %s\n",
+
+        // si es un enlace simbolico vamos a ver donde apunta
+        char destino[4096];
+        destino[0] = '\0';
+
+        if (tipo == 'l') {
+            ssize_t largo = readlink(ruta_completa, destino, sizeof(destino) - 1);
+
+            if (largo == -1) {
+                // error como para ver  si es que no se puede leer el destino
+                fprintf(stderr, "Error: no se pudo leer el enlace %s: %s\n",
+                        ruta_completa, strerror(errno));
+                destino[0] = '\0';
+            } else {
+                // tenemos que poner manual el /0 final porque readlink no lo pone
+                destino[largo] = '\0';
+            }
+        }        
+printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %-19s %s",
                tipo,                             // f, d, l u o
                permisos,                         // rwx
                (unsigned int) datos.st_uid,      // dueno
@@ -150,6 +169,14 @@ int main(int argc, char *argv[]) {
                (long long) datos.st_size,        // tamano en bytes
                fecha,                            // fecha de modificacion
                ruta_completa);                   // ruta
+
+        // si efectivamente es un enlace mostramos el destino
+        if (tipo == 'l') {
+            printf(" -> %s", destino);
+        }
+
+        // terminamos la linea final
+        printf("\n");
     }
 
     // acabamos cerrando la carpeta cuando terminemos
