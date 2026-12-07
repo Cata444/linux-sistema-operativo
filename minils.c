@@ -10,12 +10,13 @@
 #include <sys/stat.h> // para lstat y struct stat que los necesitamos para los datos de los archivos
 #include <time.h>      // para localtime_r y strftime
 #include <unistd.h>    // para readlink que sirve para ver donde es que apunta un enlace
+#include <stdlib.h>    // para realloc, free, qsort y exit
 
 // lo sacamos de la seccion 3 del enunciado
 
 // Ficha con todos los datos de una entrada (archivo, carpeta o enlace)
 // la usamos para guardar todo primero y despues ordenarlo
-struct Entrada {
+struct Entradita {
     char tipo;                 // f, d, l u o (que son los unicos tipos que vemos) 
     char permisos[10];         // tomé como ejemplo algo estilo rw-r--r es por eso la cantidad que destiné
     unsigned int uid;          // numero del dueño
@@ -27,6 +28,42 @@ struct Entrada {
     char ruta[4096];           // la ruta completa
     char destino[4096];        // a donde apunta exactamente
 };
+
+// la lista de entraditas (global para poder usarla en cualquier funcion)
+struct Entradita *lista_entraditas = NULL;  // parte vacia
+int cantidad_entraditas = 0;                // cuantas fichas hay guardadas
+int espacio_lista = 0;                      // cuantas fichas caben ahora
+
+// Esta funcion agrega una entradita al final de la lista
+// si la lista esta llena, la agranda al doble
+void agregar_entradita(struct Entradita nueva_entradita) {
+
+    if (cantidad_entraditas == espacio_lista) {
+        int nuevo_espacio;
+        if (espacio_lista == 0) {
+            nuevo_espacio = 21;              // vamos a partir con 21 por primera vez la verdad podiamos elegir cualquier numero y este encontramos que era una buena opción
+        } else {
+            nuevo_espacio = espacio_lista * 2;
+        }
+
+        struct Entradita *lista_agrandada =
+            realloc(lista_entraditas, nuevo_espacio * sizeof(struct Entradita));
+
+        // si no hay memoria directamente no podemos seguir
+        if (lista_agrandada == NULL) {
+            fprintf(stderr, "Error: no hay memoria suficiente\n");
+            free(lista_entraditas);
+            exit(1);
+        }
+
+        lista_entraditas = lista_agrandada;
+        espacio_lista = nuevo_espacio;
+    }
+
+    // guardamos la "entradita" en el siguiente lugar disponible
+    lista_entraditas[cantidad_entraditas] = nueva_entradita;
+    cantidad_entraditas++;
+}
 
 void mostrar_ayuda() {
     printf("Uso:\n");
