@@ -60,9 +60,51 @@ void agregar_entradita(struct Entradita nueva_entradita) {
         espacio_lista = nuevo_espacio;
     }
 
+// Esta funcion muestra una entradita en una solita linea
+void mostrar_entradita(struct Entradita una_entradita) {
+    printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %-19s %s",
+           una_entradita.tipo,
+           una_entradita.permisos,
+           una_entradita.uid,
+           una_entradita.gid,
+           una_entradita.inodo,
+           una_entradita.enlaces,
+           una_entradita.bytes,
+           una_entradita.fecha,
+           una_entradita.ruta);
+
+    // aqui vemos si es enlace, si cumple, mostramos exactamente donde apunta
+    if (una_entradita.tipo == 'l') {
+        printf(" -> %s", una_entradita.destino);
+    }
+
+
+    printf("\n");
+}
     // guardamos la "entradita" en el siguiente lugar disponible
     lista_entraditas[cantidad_entraditas] = nueva_entradita;
     cantidad_entraditas++;
+}
+
+// Esta funcion muestra una entradita en una sola linea
+void mostrar_entradita(struct Entradita una_entradita) {
+    printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %-19s %s",
+           una_entradita.tipo,
+           una_entradita.permisos,
+           una_entradita.uid,
+           una_entradita.gid,
+           una_entradita.inodo,
+           una_entradita.enlaces,
+           una_entradita.bytes,
+           una_entradita.fecha,
+           una_entradita.ruta);
+
+    // si efectivamente se cumple que sea enlace mostramos donde es que apunta
+    if (una_entradita.tipo == 'l') {
+        printf(" -> %s", una_entradita.destino);
+    }
+
+    printf("\n");
 }
 
 void mostrar_ayuda() {
@@ -212,27 +254,32 @@ int main(int argc, char *argv[]) {
                 destino[largo] = '\0';
             }
         }        
-printf("%-4c %-9s %-5u %-5u %-9lu %-7lu %-8lld %-19s %s",
-               tipo,                             // f, d, l u o
-               permisos,                         // rwx
-               (unsigned int) datos.st_uid,      // dueno
-               (unsigned int) datos.st_gid,      // grupo
-               (unsigned long) datos.st_ino,     // i-nodo
-               (unsigned long) datos.st_nlink,   // enlaces duros
-               (long long) datos.st_size,        // tamano en bytes
-               fecha,                            // fecha de modificacion
-               ruta_completa);                   // ruta
+        // llenamos una entradita con todos los datos exactamente
+        struct Entradita nueva_entradita;
+        nueva_entradita.tipo = tipo;
+        strcpy(nueva_entradita.permisos, permisos);
+        nueva_entradita.uid = datos.st_uid;
+        nueva_entradita.gid = datos.st_gid;
+        nueva_entradita.inodo = datos.st_ino;
+        nueva_entradita.enlaces = datos.st_nlink;
+        nueva_entradita.bytes = datos.st_size;
+        strcpy(nueva_entradita.fecha, fecha);
+        strcpy(nueva_entradita.ruta, ruta_completa);
+        strcpy(nueva_entradita.destino, destino);
 
-        // si efectivamente es un enlace mostramos el destino
-        if (tipo == 'l') {
-            printf(" -> %s", destino);
-        }
-
-        // terminamos la linea final
-        printf("\n");
-    }
+        // y la guardamos en la lista nueva
+        agregar_entradita(nueva_entradita);
+}
 
     // acabamos cerrando la carpeta cuando terminemos
     closedir(carpeta);
-    return 0;
+
+    // ahora que tenemos todo guardado vamos a mostrar la lista
+    for (int i = 0; i < cantidad_entraditas; i++) {
+        mostrar_entradita(lista_entraditas[i]);
+    }
+
+    // finalmente liberamos la memoria de la lista
+    free(lista_entraditas);
+return 0;
 }
