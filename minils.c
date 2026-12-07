@@ -107,6 +107,13 @@ void mostrar_entradita(struct Entradita una_entradita) {
     printf("\n");
 }
 
+// la logica que usamos es que si hay una a primero es negativo, 0 significa iguales y positivo si efectivamente va despues
+int comparar_por_ruta(const void *a, const void *b) {
+    const struct Entradita *primera = a;
+    const struct Entradita *segunda = b;
+    return strcmp(primera->ruta, segunda->ruta);
+}
+
 void mostrar_ayuda() {
     printf("Uso:\n");
     printf("  ./minils [--recursivo] [--tipo f|d|l] [--min-tamano N]\n");
@@ -273,7 +280,11 @@ int main(int argc, char *argv[]) {
 
     // acabamos cerrando la carpeta cuando terminemos
     closedir(carpeta);
-
+    // ordenamos la lista por una ruta
+    if (cantidad_entraditas > 0) {
+        qsort(lista_entraditas, cantidad_entraditas,
+              sizeof(struct Entradita), comparar_por_ruta);
+    }
     // ahora que tenemos todo guardado vamos a mostrar la lista
     for (int i = 0; i < cantidad_entraditas; i++) {
         mostrar_entradita(lista_entraditas[i]);
